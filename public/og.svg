@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="南瓜派个人博客">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#050c16"/>
+      <stop offset=".55" stop-color="#081b2c"/>
+      <stop offset="1" stop-color="#0c2b3d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(860 120) rotate(120) scale(620)">
+      <stop stop-color="#31b5e8" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#31b5e8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="520" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e3f7ff"/>
+      <stop offset=".55" stop-color="#8fdcfa"/>
+      <stop offset="1" stop-color="#5ee6dd"/>
+    </linearGradient>
+    <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
+      <path d="M72 0H0V72" fill="none" stroke="#76c7e7" stroke-opacity=".07"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <path d="M980 80 1130 205l-45 180-150 105-135-100 40-220L980 80Z" fill="none" stroke="#8fdcfa" stroke-opacity=".16"/>
+  <path d="M980 80v410M840 170l140 100 150-65" fill="none" stroke="#8fdcfa" stroke-opacity=".1"/>
+  <text x="96" y="238" fill="url(#ice)" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="92" font-weight="700" letter-spacing="4">南瓜派</text>
+  <text x="100" y="300" fill="#b4c9da" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="27" letter-spacing="2">赵炫毅 | 大数据 | Web开发 | 计算机网络</text>
+  <line x1="100" y1="352" x2="560" y2="352" stroke="#8fdcfa" stroke-opacity=".3"/>
+  <text x="100" y="410" fill="#7890a5" font-family="Consolas, monospace" font-size="17" letter-spacing="5">脚踏实地，持续深耕</text>
+  <text x="100" y="552" fill="#7890a5" font-family="Consolas, monospace" font-size="14" letter-spacing="5">WINTER / TECHNOLOGY / MINIMAL</text>
+</svg>

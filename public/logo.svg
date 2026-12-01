@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="南瓜派博客标志">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0b1d31"/>
+      <stop offset="1" stop-color="#123b52"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="18" y1="12" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e3f7ff"/>
+      <stop offset="0.55" stop-color="#8fdcfa"/>
+      <stop offset="1" stop-color="#5ee6dd"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <path d="M32 9 51 22l-5.5 23L32 56l-13.5-11L13 22 32 9Z" fill="none" stroke="url(#ice)" stroke-width="2"/>
+  <path d="M32 9v47M13 22l19 14 19-14M27 56l5-20 5 20" fill="none" stroke="url(#ice)" stroke-width="1.2" opacity=".75"/>
+  <circle cx="32" cy="32" r="3" fill="#e3f7ff"/>
+</svg>
