@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Providers from "@/components/providers";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import BackToTop from "@/components/back-to-top";
@@ -91,14 +90,12 @@ export default function RootLayout({
           跳到主要内容
         </a>
 
-        <Providers>
-          <SiteHeader />
-          <main id="main-content" className="relative z-10 min-h-screen">
-            {children}
-          </main>
-          <SiteFooter />
-          <BackToTop />
-        </Providers>
+        <SiteHeader />
+        <main id="main-content" className="relative z-10 min-h-screen">
+          {children}
+        </main>
+        <SiteFooter />
+        <BackToTop />
       </body>
     </html>
   );

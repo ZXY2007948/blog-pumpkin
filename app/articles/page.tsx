@@ -1,33 +1,17 @@
 import type { Metadata } from "next";
 import ArticlesExplorer from "@/components/articles-explorer";
-import AuthGate from "@/components/auth-gate";
 import PageHeader from "@/components/page-header";
 import Reveal from "@/components/reveal";
-import { getCurrentSession } from "@/lib/auth";
 import { getAllPosts } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "文章",
   description: "大数据、Web 开发、计算机网络与技术学习文章。",
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
 };
 
-// 登录状态决定是否渲染正文，必须动态判断。
-export const dynamic = "force-dynamic";
-
-/** 文章列表：必须 GitHub 登录。 */
+/** 文章列表：静态导出，全部公开可读。 */
 export default async function ArticlesPage() {
-  const session = await getCurrentSession();
-  if (!session) {
-    return (
-      <AuthGate
-        pageName="文章"
-        callbackUrl="/articles"
-        description="技术文章仅对已登录的 GitHub 用户开放。"
-      />
-    );
-  }
-
   const posts = await getAllPosts("article");
 
   return (
@@ -41,7 +25,7 @@ export default async function ArticlesPage() {
           <div className="mt-7 flex flex-wrap gap-2">
             <span className="tag-pill tag-pill--static">{posts.length} 篇文章</span>
             <span className="tag-pill tag-pill--static">本地 Markdown</span>
-            <span className="tag-pill tag-pill--static">登录可见</span>
+            <span className="tag-pill tag-pill--static">公开阅读</span>
           </div>
         </PageHeader>
 

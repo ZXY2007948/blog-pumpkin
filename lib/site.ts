@@ -1,6 +1,5 @@
 /**
- * 站点级配置：修改网名、简介、邮箱、GitHub 地址、导航顺序，只需改这里。
- * 注意：邮箱与 GitHub 目前是占位地址，上线前请替换成真实信息。
+ * 站点级配置：修改网名、简介、邮箱、代码仓库地址、导航顺序，只需改这里。
  */
 export const SITE = {
   name: "南瓜派",
@@ -10,27 +9,26 @@ export const SITE = {
     "南瓜派（赵炫毅）的个人博客，记录大数据、Web 开发、计算机网络与技术学习。",
   subtitle: "赵炫毅 | 大数据 | Web开发 | 计算机网络 | 技术记录",
   slogan: "脚踏实地，持续深耕",
-  email: "your-email@example.com",
-  github: "https://github.com/your-github",
+  email: "zhao200701210514@qq.com",
+  github: "https://gitee.com/ZHaoXuanYi19561786687",
   locale: "zh-CN",
-  url: process.env.NEXTAUTH_URL || "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://pumpkin-zhaoxuanyi.netlify.app",
 } as const;
 
 export type NavItem = {
   label: string;
   href: string;
-  protected?: boolean;
 };
 
 /** 导航顺序是产品需求固定的，请勿随意调整。 */
 export const NAV_ITEMS: NavItem[] = [
   { label: "首页", href: "/" },
   { label: "荣誉", href: "/honors" },
-  { label: "文章", href: "/articles", protected: true },
-  { label: "随笔", href: "/essays", protected: true },
+  { label: "文章", href: "/articles" },
+  { label: "随笔", href: "/essays" },
   { label: "统计", href: "/stats" },
   { label: "关于我", href: "/about" },
-  { label: "留言板", href: "/guestbook", protected: true },
+  { label: "留言板", href: "/guestbook" },
 ];
 
 /**

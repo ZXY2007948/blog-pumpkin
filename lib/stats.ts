@@ -1,18 +1,17 @@
 import { getAllPosts, getTagCounts } from "@/lib/posts";
-import { getGuestbookCount } from "@/lib/guestbook";
-import { isKvConfigured } from "@/lib/kv";
+import { guestbookStoreConfigured } from "@/lib/guestbook-store";
 import type { SiteStats } from "@/lib/types";
 
 /**
- * 统计页数据：文章 / 随笔来自本地 Markdown，留言数来自 Vercel KV。
- * KV 不可用时留言数显示 0，并在页面上给出不打扰的提示。
+ * 统计页数据：文章 / 随笔来自本地 Markdown。
+ * 留言数不在构建时读取（静态导出 + 地区网络限制都不可靠），
+ * 由 MessageCounter 组件在浏览器里单独取。
  */
 export async function getSiteStats(): Promise<SiteStats> {
-  const [articles, essays, tagCounts, messageCount] = await Promise.all([
+  const [articles, essays, tagCounts] = await Promise.all([
     getAllPosts("article"),
     getAllPosts("essay"),
     getTagCounts(),
-    getGuestbookCount(),
   ]);
 
   const allPosts = [...articles, ...essays];
@@ -32,14 +31,15 @@ export async function getSiteStats(): Promise<SiteStats> {
   return {
     articleCount: articles.length,
     essayCount: essays.length,
-    messageCount,
+    messageCount: 0,
     totalTags: tagCounts.length,
     totalReadingMinutes,
     averageReadingMinutes: allPosts.length
       ? Math.round(totalReadingMinutes / allPosts.length)
       : 0,
+    longestReadingMinutes: allPosts.reduce((max, post) => Math.max(max, post.readingTime), 0),
     tagCounts,
     monthlyCounts,
-    kvAvailable: isKvConfigured,
+    guestbookAvailable: guestbookStoreConfigured,
   };
 }

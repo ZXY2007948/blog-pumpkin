@@ -30,7 +30,7 @@ npm run dev
 | 随笔 | `/essays` | GitHub 登录 |
 | 统计 | `/stats` | 公开 |
 | 关于我 | `/about` | 公开 |
-| 留言板 | `/guestbook` | GitHub 登录 |
+| 留言板 | `/guestbook` | 公开提交，昵称 + 邮箱 + 留言 |
 
 导航顺序固定为：首页、荣誉、文章、随笔、统计、关于我、留言板。
 
@@ -72,8 +72,10 @@ npm run start      # 启动生产构建
 | `GITHUB_CLIENT_SECRET` | GitHub OAuth App Client Secret |
 | `VERCEL_KV_REST_API_URL` | Vercel KV REST URL |
 | `VERCEL_KV_REST_API_TOKEN` | Vercel KV REST Token |
+| `NEXT_PUBLIC_SUPABASE_URL` | 留言板 Supabase 项目 URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 留言板 Supabase 匿名访问密钥 |
 
-同时兼容 Vercel 与 Upstash 自动注入的 `KV_REST_API_URL` / `KV_REST_API_TOKEN` / `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`。
+留言板使用 Supabase 公开表 `guestbook_messages` 长期保存；初始化 SQL 见项目根目录 `supabase-guestbook-setup.sql`。前端只使用 anon key，不存放 service_role 密钥。
 
 ## 说明
 

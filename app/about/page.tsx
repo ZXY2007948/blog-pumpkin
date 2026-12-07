@@ -38,7 +38,7 @@ export default async function AboutPage() {
   }, 0);
 
   const profileLinks = [
-    { label: "GitHub", href: SITE.github, icon: GithubIcon },
+    { label: "Gitee", href: SITE.github, icon: GithubIcon },
     { label: "邮箱", href: `mailto:${SITE.email}`, icon: MailIcon },
     { label: "留言板", href: "/guestbook", icon: MessageIcon },
   ];
@@ -105,7 +105,7 @@ export default async function AboutPage() {
               <article className="frost-panel p-5">
                 <p className="eyebrow eyebrow-dot">Message</p>
                 <p className="mt-3 text-sm leading-7 text-soft">
-                  想交流学习、竞赛或技术问题，可以去留言板说一点想法。
+                  想交流学习、竞赛或技术问题，可以去留言板留下想法。
                 </p>
                 <Link
                   href="/guestbook"

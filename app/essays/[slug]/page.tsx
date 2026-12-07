@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleBody from "@/components/article-body";
-import AuthGate from "@/components/auth-gate";
 import ScrollProgress from "@/components/scroll-progress";
 import {
   ArrowLeftIcon,
@@ -11,39 +10,30 @@ import {
   MessageIcon,
   QuoteIcon,
 } from "@/components/ui/icons";
-import { getCurrentSession } from "@/lib/auth";
 import { renderMarkdown } from "@/lib/markdown";
-import { getAdjacentPosts, getPost } from "@/lib/posts";
+import { getAdjacentPosts, getAllPosts, getPost } from "@/lib/posts";
 import { formatDate } from "@/lib/utils";
 
 type Props = {
   params: { slug: string };
 };
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  const posts = await getAllPosts("essay");
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost("essay", params.slug);
   return {
     title: post?.title || "随笔",
     description: post?.description,
-    robots: { index: false, follow: false },
+    robots: { index: true, follow: true },
   };
 }
 
-/** 随笔详情：必须 GitHub 登录，详情采用独立的文字卡片排版。 */
+/** 随笔详情：静态导出，采用独立的文字卡片排版。 */
 export default async function EssayDetailPage({ params }: Props) {
-  const session = await getCurrentSession();
-  if (!session) {
-    return (
-      <AuthGate
-        pageName="随笔详情"
-        callbackUrl={`/essays/${params.slug}`}
-        description="这条随笔仅对已登录的 GitHub 用户开放。"
-      />
-    );
-  }
-
   const post = await getPost("essay", params.slug);
   if (!post) notFound();
 
@@ -142,7 +132,7 @@ export default async function EssayDetailPage({ params }: Props) {
             <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-card border border-[color:var(--border)] bg-[color:var(--surface-soft)] p-6 text-center sm:flex-row sm:text-left">
               <div>
                 <p className="text-sm font-medium text-soft">读完了，想聊两句？</p>
-                <p className="mt-1 text-[11px] text-muted">留言板随时开放，登录后即可留言。</p>
+                <p className="mt-1 text-[11px] text-muted">留言板随时开放，填写昵称和邮箱即可留言。</p>
               </div>
               <Link href="/guestbook" className="btn-primary shrink-0 text-xs">
                 <MessageIcon className="h-4 w-4" />

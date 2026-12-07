@@ -85,14 +85,3 @@ export function formatDuration(seconds: number): string {
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
-
-/** 只允许站内相对路径，防止登录后开放重定向。 */
-export function safeCallbackUrl(
-  value: string | string[] | undefined,
-  fallback = "/",
-): string {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return fallback;
-  if (raw.startsWith("/login") || raw.startsWith("/api/")) return fallback;
-  return raw;
-}

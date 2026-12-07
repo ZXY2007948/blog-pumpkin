@@ -10,6 +10,10 @@ next-env.d.ts
 
 # production
 /build
+/blog-static.zip
+
+# 静态演示部署时临时移出的服务端 API 源码；恢复服务端部署时移回 app/api/
+/api-source/
 
 # local env files
 .env

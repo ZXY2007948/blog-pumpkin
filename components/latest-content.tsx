@@ -1,9 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useSession } from "next-auth/react";
-import { useCallback, useState, type MouseEvent } from "react";
-import LoginModal from "@/components/login-modal";
 import PostCard from "@/components/post-card";
 import SectionHeading from "@/components/section-heading";
 import { ArrowRightIcon } from "@/components/ui/icons";
@@ -16,31 +11,9 @@ type Props = {
 
 /**
  * 首页最新内容预览。
- * 未登录点击任意文章 / 随笔卡片时不跳转，而是弹出 GitHub 登录提示卡片。
+ * 纯静态展示，点击直接进入详情：不依赖任何登录状态。
  */
 export default function LatestContent({ articles, essays }: Props) {
-  const { status } = useSession();
-  const [modal, setModal] = useState<{ open: boolean; callbackUrl: string }>({
-    open: false,
-    callbackUrl: "/articles",
-  });
-
-  const closeModal = useCallback(() => {
-    setModal((current) => ({ ...current, open: false }));
-  }, []);
-
-  function intercept(post: PostMeta) {
-    return (event: MouseEvent<HTMLAnchorElement>) => {
-      if (status !== "unauthenticated") return;
-      event.preventDefault();
-      const section = post.kind === "essay" ? "essays" : "articles";
-      setModal({
-        open: true,
-        callbackUrl: `/${section}/${post.slug}`,
-      });
-    };
-  }
-
   return (
     <>
       <section className="container-page mt-20 sm:mt-28" aria-labelledby="latest-articles-title">
@@ -60,12 +33,7 @@ export default function LatestContent({ articles, essays }: Props) {
         {articles.length > 0 ? (
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {articles.map((post, index) => (
-              <PostCard
-                key={post.slug}
-                post={post}
-                index={index}
-                onClick={intercept(post)}
-              />
+              <PostCard key={post.slug} post={post} index={index} />
             ))}
           </div>
         ) : (
@@ -92,7 +60,7 @@ export default function LatestContent({ articles, essays }: Props) {
         {essays.length > 0 ? (
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {essays.map((post, index) => (
-              <PostCard key={post.slug} post={post} index={index} onClick={intercept(post)} />
+              <PostCard key={post.slug} post={post} index={index} />
             ))}
           </div>
         ) : (
@@ -101,12 +69,6 @@ export default function LatestContent({ articles, essays }: Props) {
           </div>
         )}
       </section>
-
-      <LoginModal
-        open={modal.open}
-        onClose={closeModal}
-        callbackUrl={modal.callbackUrl}
-      />
     </>
   );
 }

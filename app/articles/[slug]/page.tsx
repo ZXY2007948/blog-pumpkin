@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleBody from "@/components/article-body";
-import AuthGate from "@/components/auth-gate";
-import CommentsSection from "@/components/comments-section";
 import ScrollProgress from "@/components/scroll-progress";
 import TableOfContents from "@/components/table-of-contents";
 import {
@@ -11,46 +9,34 @@ import {
   ArrowRightIcon,
   ClockIcon,
   CrystalIcon,
+  MessageIcon,
 } from "@/components/ui/icons";
-import { getCurrentSession } from "@/lib/auth";
-import { getArticleComments } from "@/lib/comments";
-import { isKvConfigured } from "@/lib/kv";
 import { renderMarkdown } from "@/lib/markdown";
-import { getAdjacentPosts, getPost } from "@/lib/posts";
-import type { ArticleComment } from "@/lib/types";
+import { getAdjacentPosts, getAllPosts, getPost } from "@/lib/posts";
 import { formatDate } from "@/lib/utils";
 
 type Props = {
   params: { slug: string };
 };
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  const posts = await getAllPosts("article");
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost("article", params.slug);
   return {
     title: post?.title || "文章",
     description: post?.description,
-    robots: { index: false, follow: false },
+    robots: { index: true, follow: true },
   };
 }
 
 /**
- * 文章详情：必须 GitHub 登录。
- * 未登录时在服务端直接返回登录卡片，正文与评论不会进入 HTML。
+ * 文章详情：静态导出，正文直接进入 HTML。
  */
 export default async function ArticleDetailPage({ params }: Props) {
-  const session = await getCurrentSession();
-  if (!session) {
-    return (
-      <AuthGate
-        pageName="文章详情"
-        callbackUrl={`/articles/${params.slug}`}
-        description="这篇技术文章仅对已登录的 GitHub 用户开放。"
-      />
-    );
-  }
-
   const post = await getPost("article", params.slug);
   if (!post) notFound();
 
@@ -58,16 +44,6 @@ export default async function ArticleDetailPage({ params }: Props) {
     renderMarkdown(post.content),
     getAdjacentPosts("article", post.slug),
   ]);
-
-  let comments: ArticleComment[] = [];
-  let commentStorageError = false;
-  if (isKvConfigured) {
-    try {
-      comments = await getArticleComments(post.slug);
-    } catch {
-      commentStorageError = true;
-    }
-  }
 
   return (
     <>
@@ -162,11 +138,18 @@ export default async function ArticleDetailPage({ params }: Props) {
                 )}
               </nav>
 
-              <CommentsSection
-                slug={post.slug}
-                initialComments={comments}
-                storageAvailable={isKvConfigured && !commentStorageError}
-              />
+              <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-card border border-[color:var(--border)] bg-[color:var(--surface-soft)] p-6 text-center sm:flex-row sm:text-left">
+                <div>
+                  <p className="text-sm font-medium text-soft">读到这里，想聊两句？</p>
+                  <p className="mt-1 text-[11px] text-muted">
+                    留言板随时开放，填昵称和邮箱就能留话。
+                  </p>
+                </div>
+                <Link href="/guestbook" className="btn-primary shrink-0 text-xs">
+                  <MessageIcon className="h-4 w-4" />
+                  去留言板
+                </Link>
+              </div>
             </div>
 
             <aside className="hidden lg:block">

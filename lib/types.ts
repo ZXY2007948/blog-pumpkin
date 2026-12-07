@@ -60,7 +60,8 @@ export interface SiteStats {
   totalTags: number;
   totalReadingMinutes: number;
   averageReadingMinutes: number;
+  longestReadingMinutes: number;
   tagCounts: Array<{ tag: string; count: number }>;
   monthlyCounts: Array<{ month: string; count: number }>;
-  kvAvailable: boolean;
+  guestbookAvailable: boolean;
 }

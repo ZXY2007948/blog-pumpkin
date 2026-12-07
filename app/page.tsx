@@ -75,7 +75,7 @@ export default async function HomePage() {
                   className="btn-ghost text-xs"
                 >
                   <GithubIcon className="h-4 w-4" />
-                  GitHub
+                  Gitee
                 </a>
               </div>
 
@@ -221,7 +221,7 @@ export default async function HomePage() {
                 如果你也在学习这些内容，欢迎留下一点痕迹。
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted">
-                留言板需要 GitHub 登录，但不需要任何客套。问题、建议、一起学习的招呼，都可以。
+                留言板随时开放，不需要 GitHub 登录。问题、建议、一起学习的招呼，都可以。
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/guestbook" className="btn-primary">
