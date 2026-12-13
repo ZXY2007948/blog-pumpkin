@@ -41,7 +41,7 @@ export default async function AboutPage() {
   }, 0);
 
   const profileLinks = [
-    { label: "Gitee", href: SITE.github, icon: GithubIcon },
+    { label: "GitHub", href: SITE.github, icon: GithubIcon },
     { label: "邮箱", href: `mailto:${SITE.email}`, icon: MailIcon },
     { label: "留言板", href: "/guestbook", icon: MessageIcon },
   ];

@@ -37,8 +37,8 @@ export default function SiteFooter() {
                 target="_blank"
                 rel="noreferrer"
                 className="icon-btn h-9 w-9"
-                aria-label="访问 Gitee 仓库"
-                title="Gitee 代码仓库"
+                aria-label="访问 GitHub 仓库"
+                title="GitHub 代码仓库"
               >
                 <GithubIcon className="h-4 w-4" />
               </a>

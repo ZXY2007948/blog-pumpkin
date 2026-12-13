@@ -10,7 +10,7 @@ export const SITE = {
   subtitle: "赵炫毅 | 大数据 | Web开发 | 计算机网络 | 技术记录",
   slogan: "脚踏实地，持续深耕",
   email: "zhao200701210514@qq.com",
-  github: "https://gitee.com/ZHaoXuanYi19561786687",
+  github: "https://github.com/ZXY2007948/blog-pumpkin",
   locale: "zh-CN",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://pumpkin-zhaoxuanyi.netlify.app",
 } as const;

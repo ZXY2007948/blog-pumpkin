@@ -78,7 +78,7 @@ export default async function HomePage() {
                   className="btn-ghost text-xs"
                 >
                   <GithubIcon className="h-4 w-4" />
-                  Gitee
+                  GitHub
                 </a>
               </div>
 
