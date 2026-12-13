@@ -29,8 +29,8 @@ create policy "Anyone can read published posts"
   using (draft = false);
 
 -- 注意：不向 anon 授予 insert / update / delete。
--- 文章发布与编辑在 Supabase 后台表中完成；
--- 若以后做带登录的 /admin 页面，再通过 Supabase Auth 或服务端密钥写库。
+-- 文章发布与编辑由本站 /admin 后台完成，服务端接口用 service_role 密钥写库；
+-- 匿名浏览器只持有只读的 anon key，不具备写权限。
 
 create index if not exists posts_kind_date_idx
   on public.posts (kind, post_date desc);
