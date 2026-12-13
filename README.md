@@ -1,6 +1,6 @@
 # 南瓜派 · 个人博客
 
-赵炫毅（南瓜派）的个人博客，冬日科技极简风格。基于 Next.js App Router + TailwindCSS + NextAuth（GitHub OAuth）+ Vercel KV，可部署在 Vercel 免费平台。
+赵炫毅（南瓜派）的个人博客，冬日科技极简风格。基于 Next.js 14 App Router + TailwindCSS + Supabase，后台使用 NextAuth 账号密码登录。
 
 ## 快速开始
 
@@ -8,17 +8,24 @@
 # 1. 安装依赖（Node.js >= 18.17，推荐 20 LTS）
 npm install
 
-# 2. 准备环境变量（二选一）
-#    A. 交互式填写 GitHub OAuth 与 Vercel KV：
-powershell -ExecutionPolicy Bypass -File .\配置环境.ps1
-#    B. 手动复制模板后编辑：
-copy .env.example .env.local
+# 2. 准备环境变量
+copy .env.example .env.local   # 然后按说明填写
 
-# 3. 启动
+# 3. 本地启动
 npm run dev
 ```
 
 访问 <http://localhost:3000>。
+
+## 内容存储
+
+| 内容 | 存储 | 说明 |
+| --- | --- | --- |
+| 文章 / 随笔 | Supabase 表 `posts` | 匿名只读，后台登录后通过服务端接口写入 |
+| 留言板 | Supabase 表 `guestbook_messages` | 访客匿名读取与提交 |
+| 荣誉 / 歌单 / 关于我 | 源码 `lib/*.ts` | 写死在前端配置里，改动需重新部署 |
+
+文章正文以 Markdown 编写，在页面渲染为 HTML，支持代码块、列表、引用、表格与侧边目录。
 
 ## 页面权限
 
@@ -26,31 +33,32 @@ npm run dev
 | --- | --- | --- |
 | 首页 | `/` | 公开 |
 | 荣誉 | `/honors` | 公开 |
-| 文章 | `/articles` | GitHub 登录 |
-| 随笔 | `/essays` | GitHub 登录 |
+| 文章 | `/articles` | 公开 |
+| 随笔 | `/essays` | 公开 |
 | 统计 | `/stats` | 公开 |
 | 关于我 | `/about` | 公开 |
-| 留言板 | `/guestbook` | 公开提交，昵称 + 邮箱 + 留言 |
+| 留言板 | `/guestbook` | 公开提交 |
+| 后台管理 | `/admin` | 仅管理员（NextAuth 凭据登录） |
 
 导航顺序固定为：首页、荣誉、文章、随笔、统计、关于我、留言板。
 
-## 内容目录
+## 后台
 
-```text
-content/
-├─ articles/   技术文章 Markdown，front-matter：title / tags / date / description
-└─ essays/     随笔 Markdown，同样支持上述字段
-```
+- 入口：`/admin`，用环境变量 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 登录。
+- 后台可新建、编辑、删除文章与随笔，支持存为草稿（草稿不公开）。
+- 写库走本站服务端接口 `/api/admin/posts`，服务端用 `SUPABASE_SERVICE_ROLE_KEY` 操作；该密钥不进前端代码。
 
-文件名即 URL slug。新增内容无需改代码，重新构建部署即可。
+## 环境变量
 
-## 文档
-
-- [维护文档.md](./维护文档.md)：新增文章、随笔、证书、歌曲，修改文案。
-- [部署配置文档.md](./部署配置文档.md)：GitHub OAuth、Vercel KV、本地运行、Vercel 上线。
-- [create.ps1](./create.ps1)：Windows PowerShell 目录骨架脚本。
-- [配置环境.ps1](./配置环境.ps1)：交互式生成 `.env.local`，自动生成 NextAuth 密钥。
-- [全部源码.md](./全部源码.md)：按文件路径汇总的全部源码。
+| 变量 | 说明 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 项目 URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 匿名只读密钥（公开可读） |
+| `SUPABASE_SERVICE_ROLE_KEY` | 服务端写库密钥，仅服务端使用，勿提交仓库 |
+| `NEXTAUTH_SECRET` | NextAuth 会话签名密钥（生产环境用随机长串） |
+| `NEXTAUTH_URL` | 站点完整地址 |
+| `ADMIN_USERNAME` | 后台管理员账号 |
+| `ADMIN_PASSWORD` | 后台管理员密码 |
 
 ## 常用命令
 
@@ -60,24 +68,14 @@ npm run typecheck  # TypeScript 类型检查
 npm run lint       # ESLint
 npm run build      # 生产构建
 npm run start      # 启动生产构建
+npm run import:posts   # 把本地 content 下的 Markdown 导入 posts 表
 ```
 
-## 环境变量
+## 部署说明
 
-| 变量 | 说明 |
-| --- | --- |
-| `NEXTAUTH_SECRET` | NextAuth 会话签名密钥 |
-| `NEXTAUTH_URL` | 站点完整地址 |
-| `GITHUB_CLIENT_ID` | GitHub OAuth App Client ID |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth App Client Secret |
-| `VERCEL_KV_REST_API_URL` | Vercel KV REST URL |
-| `VERCEL_KV_REST_API_TOKEN` | Vercel KV REST Token |
-| `NEXT_PUBLIC_SUPABASE_URL` | 留言板 Supabase 项目 URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 留言板 Supabase 匿名访问密钥 |
-
-留言板使用 Supabase 公开表 `guestbook_messages` 长期保存；初始化 SQL 见项目根目录 `supabase-guestbook-setup.sql`。前端只使用 anon key，不存放 service_role 密钥。
+本站已不再使用纯静态导出（`output: "export"`）。后台登录与服务端写库接口需要运行在 Next.js 服务端环境，部署到支持 Node 服务端的平台即可（Vercel / Netlify Functions / 自有服务器）。
 
 ## 说明
 
-- 仓库内 `public/audio` 的三首音频是用脚本生成的冷色氛围占位音源，不含第三方版权音乐，可自由替换。
-- 邮箱与 GitHub 链接默认是占位地址，请在 `lib/site.ts` 中替换。
+- 仓库内 `public/audio` 的三首音频是脚本生成的冷色氛围占位音源，不含第三方版权音乐，可自由替换。
+- 邮箱与站点链接在 `lib/site.ts` 中维护。

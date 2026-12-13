@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-/** 文章列表：静态导出，全部公开可读。 */
+/** 文章列表：从 Supabase 读取已发布内容，全部公开可读。 */
 export default async function ArticlesPage() {
   const posts = await getAllPosts("article");
 
@@ -20,11 +20,11 @@ export default async function ArticlesPage() {
         <PageHeader
           eyebrow="Articles / 技术记录"
           title="把理解写下来"
-          description="围绕大数据、Web 开发、JavaWeb 后端、计算机网络实操与竞赛复盘的技术记录。所有内容来自本地 Markdown。"
+          description="围绕大数据、Web 开发、JavaWeb 后端、计算机网络实操与竞赛复盘的技术记录。"
         >
           <div className="mt-7 flex flex-wrap gap-2">
             <span className="tag-pill tag-pill--static">{posts.length} 篇文章</span>
-            <span className="tag-pill tag-pill--static">本地 Markdown</span>
+            <span className="tag-pill tag-pill--static">在线收录</span>
             <span className="tag-pill tag-pill--static">公开阅读</span>
           </div>
         </PageHeader>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-/** 随笔列表：静态导出，全部公开可读。 */
+/** 随笔列表：从 Supabase 读取已发布内容，全部公开可读。 */
 export default async function EssaysPage() {
   const posts = await getAllPosts("essay");
 

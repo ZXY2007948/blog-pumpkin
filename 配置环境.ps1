@@ -4,24 +4,18 @@
 
 .DESCRIPTION
     自动生成/保留 NEXTAUTH_SECRET，并引导填写：
-      GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET
-      VERCEL_KV_REST_API_URL / VERCEL_KV_REST_API_TOKEN
+      NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY
+      SUPABASE_SERVICE_ROLE_KEY
+      ADMIN_USERNAME / ADMIN_PASSWORD
 
     只写入项目根目录的 .env.local，不修改系统环境变量。
     已存在的值可以按回车保留，不会被空输入覆盖。
 
 .NOTES
     右键「使用 PowerShell 运行」即可。
-    也可以带参数运行（注意命令历史中会留下密钥，不推荐）：
-      .\配置环境.ps1 -GithubClientId "xxx" -GithubClientSecret "xxx" `
-        -KvRestUrl "https://xxx.upstash.io" -KvRestToken "xxx"
 #>
 
 param(
-    [string]$GithubClientId = "",
-    [string]$GithubClientSecret = "",
-    [string]$KvRestUrl = "",
-    [string]$KvRestToken = "",
     [switch]$NoPause
 )
 
@@ -87,24 +81,13 @@ function Read-PlainValue {
     return $value.Trim()
 }
 
-$currentGithubId = Get-EnvValue "GITHUB_CLIENT_ID"
-$currentGithubSecret = Get-EnvValue "GITHUB_CLIENT_SECRET"
-$currentKvUrl = Get-EnvValue "VERCEL_KV_REST_API_URL"
-$currentKvToken = Get-EnvValue "VERCEL_KV_REST_API_TOKEN"
+$currentUrl = Get-EnvValue "NEXT_PUBLIC_SUPABASE_URL"
+$currentAnon = Get-EnvValue "NEXT_PUBLIC_SUPABASE_ANON_KEY"
+$currentService = Get-EnvValue "SUPABASE_SERVICE_ROLE_KEY"
 $currentSecret = Get-EnvValue "NEXTAUTH_SECRET"
-$currentUrl = Get-EnvValue "NEXTAUTH_URL"
-
-if ([string]::IsNullOrWhiteSpace($GithubClientId)) { $GithubClientId = $currentGithubId }
-if ([string]::IsNullOrWhiteSpace($GithubClientSecret)) { $GithubClientSecret = $currentGithubSecret }
-if ([string]::IsNullOrWhiteSpace($KvRestUrl)) { $KvRestUrl = $currentKvUrl }
-if ([string]::IsNullOrWhiteSpace($KvRestToken)) { $KvRestToken = $currentKvToken }
-
-$needsInteractiveInput = (
-    [string]::IsNullOrWhiteSpace($GithubClientId) -or
-    [string]::IsNullOrWhiteSpace($GithubClientSecret) -or
-    [string]::IsNullOrWhiteSpace($KvRestUrl) -or
-    [string]::IsNullOrWhiteSpace($KvRestToken)
-)
+$currentSiteUrl = Get-EnvValue "NEXTAUTH_URL"
+$currentAdminUser = Get-EnvValue "ADMIN_USERNAME"
+$currentAdminPass = Get-EnvValue "ADMIN_PASSWORD"
 
 Write-Host ""
 Write-Host "==============================================" -ForegroundColor Cyan
@@ -112,63 +95,36 @@ Write-Host "  南瓜派博客 · 环境变量配置" -ForegroundColor Cyan
 Write-Host "==============================================" -ForegroundColor Cyan
 Write-Host "项目目录：$projectRoot" -ForegroundColor DarkGray
 Write-Host ""
+Write-Host "Supabase 取值位置：Project Settings → API" -ForegroundColor Yellow
+Write-Host "  Project URL、anon public / publishable key、service_role secret"
+Write-Host ""
 
-if ($needsInteractiveInput) {
-    Write-Host "下面两项需要登录你自己的账户创建：" -ForegroundColor Yellow
-    Write-Host "  1. GitHub OAuth App：https://github.com/settings/applications/new"
-    Write-Host "     Homepage URL：http://localhost:3000"
-    Write-Host "     Callback URL：http://localhost:3000/api/auth/callback/github"
-    Write-Host "  2. Vercel KV / Upstash：https://vercel.com/marketplace?category=storage&search=redis"
-    Write-Host ""
+$supabaseUrl = Read-PlainValue "请输入 Supabase Project URL" $currentUrl
+$anonKey = Read-PlainValue "请输入 anon / publishable key" $currentAnon
 
-    if ($Host.Name -eq "ConsoleHost") {
-        $open = Read-Host "是否现在打开这两个页面？输入 y 打开，直接回车跳过"
-        if ($open -eq "y" -or $open -eq "Y") {
-            Start-Process "https://github.com/settings/applications/new"
-            Start-Process "https://vercel.com/marketplace?category=storage&search=redis"
-        }
-    }
+if ([string]::IsNullOrWhiteSpace($currentService)) {
+    $serviceKey = Read-SecretValue "请输入 service_role secret（输入内容不会显示）"
+    if ($serviceKey) { $currentService = $serviceKey }
+} else {
+    $keep = Read-PlainValue "service_role secret 已存在，是否保留" $currentService
+    $currentService = $keep
 }
 
-if ([string]::IsNullOrWhiteSpace($GithubClientId)) {
-    $GithubClientId = Read-PlainValue "请输入 GitHub Client ID" $currentGithubId
-}
-if ([string]::IsNullOrWhiteSpace($GithubClientSecret)) {
-    $value = Read-SecretValue "请输入 GitHub Client Secret（输入内容不会显示）"
-    if ($value) { $GithubClientSecret = $value }
-}
-if ([string]::IsNullOrWhiteSpace($KvRestUrl)) {
-    $KvRestUrl = Read-PlainValue "请输入 Vercel KV REST URL" $currentKvUrl
-}
-if ([string]::IsNullOrWhiteSpace($KvRestToken)) {
-    $value = Read-SecretValue "请输入 Vercel KV REST Token（输入内容不会显示）"
-    if ($value) { $KvRestToken = $value }
+$adminUser = Read-PlainValue "请输入后台管理员账号" $currentAdminUser
+if ([string]::IsNullOrWhiteSpace($currentAdminPass)) {
+    $adminPass = Read-SecretValue "请输入后台管理员密码（输入内容不会显示）"
+    if ($adminPass) { $currentAdminPass = $adminPass }
+} else {
+    $keepPass = Read-PlainValue "后台密码已存在，是否保留" $currentAdminPass
+    $currentAdminPass = $keepPass
 }
 
 if ([string]::IsNullOrWhiteSpace($currentSecret)) {
     $currentSecret = New-RandomSecret
     Write-Host "已生成新的 NEXTAUTH_SECRET。" -ForegroundColor Green
 }
-if ([string]::IsNullOrWhiteSpace($currentUrl)) {
-    $currentUrl = "http://localhost:3000"
-}
-
-# 简单验证 KV REST 是否可用；失败不阻塞保存。
-if ($KvRestUrl -and $KvRestToken) {
-    Write-Host "正在验证 Vercel KV 连接…" -ForegroundColor DarkGray
-    try {
-        $response = Invoke-RestMethod -Method Post -Uri $KvRestUrl `
-            -Headers @{ Authorization = "Bearer $KvRestToken" } `
-            -ContentType "application/json" -Body '["PING"]' -TimeoutSec 20
-        if ($response.result -eq "PONG") {
-            Write-Host "Vercel KV 连接验证成功。" -ForegroundColor Green
-        } else {
-            Write-Warning "KV 返回了非 PONG 结果，请确认 URL / Token 是否正确。"
-        }
-    } catch {
-        Write-Warning "KV 验证失败：$($_.Exception.Message)"
-        Write-Warning "变量仍会写入 .env.local，可稍后检查。"
-    }
+if ([string]::IsNullOrWhiteSpace($currentSiteUrl)) {
+    $currentSiteUrl = "http://localhost:3000"
 }
 
 $lines = @(
@@ -177,14 +133,15 @@ $lines = @(
     "# 由 配置环境.ps1 生成；本文件已被 .gitignore 忽略",
     "# ============================================================",
     "",
+    "NEXT_PUBLIC_SUPABASE_URL=$supabaseUrl",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY=$anonKey",
+    "SUPABASE_SERVICE_ROLE_KEY=$currentService",
+    "",
     "NEXTAUTH_SECRET=$currentSecret",
-    "NEXTAUTH_URL=$currentUrl",
+    "NEXTAUTH_URL=$currentSiteUrl",
     "",
-    "GITHUB_CLIENT_ID=$GithubClientId",
-    "GITHUB_CLIENT_SECRET=$GithubClientSecret",
-    "",
-    "VERCEL_KV_REST_API_URL=$KvRestUrl",
-    "VERCEL_KV_REST_API_TOKEN=$KvRestToken",
+    "ADMIN_USERNAME=$adminUser",
+    "ADMIN_PASSWORD=$currentAdminPass",
     ""
 )
 
@@ -195,10 +152,11 @@ Write-Host ""
 Write-Host "已写入：$envPath" -ForegroundColor Green
 
 $missing = @()
-if ([string]::IsNullOrWhiteSpace($GithubClientId)) { $missing += "GITHUB_CLIENT_ID" }
-if ([string]::IsNullOrWhiteSpace($GithubClientSecret)) { $missing += "GITHUB_CLIENT_SECRET" }
-if ([string]::IsNullOrWhiteSpace($KvRestUrl)) { $missing += "VERCEL_KV_REST_API_URL" }
-if ([string]::IsNullOrWhiteSpace($KvRestToken)) { $missing += "VERCEL_KV_REST_API_TOKEN" }
+if ([string]::IsNullOrWhiteSpace($supabaseUrl)) { $missing += "NEXT_PUBLIC_SUPABASE_URL" }
+if ([string]::IsNullOrWhiteSpace($anonKey)) { $missing += "NEXT_PUBLIC_SUPABASE_ANON_KEY" }
+if ([string]::IsNullOrWhiteSpace($currentService)) { $missing += "SUPABASE_SERVICE_ROLE_KEY" }
+if ([string]::IsNullOrWhiteSpace($adminUser)) { $missing += "ADMIN_USERNAME" }
+if ([string]::IsNullOrWhiteSpace($currentAdminPass)) { $missing += "ADMIN_PASSWORD" }
 
 if ($missing.Count -eq 0) {
     Write-Host "全部变量已填写完成。执行 npm run dev 启动即可。" -ForegroundColor Green
@@ -209,7 +167,7 @@ if ($missing.Count -eq 0) {
 
 Write-Host ""
 Write-Host "本地访问：http://localhost:3000"
-Write-Host "GitHub 回调：http://localhost:3000/api/auth/callback/github"
+Write-Host "后台入口：http://localhost:3000/admin"
 Write-Host "详细步骤见《部署配置文档.md》" -ForegroundColor DarkGray
 Write-Host ""
 

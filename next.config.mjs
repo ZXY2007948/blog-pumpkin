@@ -1,9 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // 当前演示版本先导出纯静态站点，便于部署到 Gitee Pages、Netlify 等静态托管。
-  // 恢复服务端登录、留言持久化时，删除 output: "export" 即可。
-  output: "export",
+  // 后台登录、服务端写库接口需要运行在 Next.js 服务端环境，
+  // 因此不再使用纯静态导出（output: "export"）。
+  // 部署到支持 Node 服务端的平台（Vercel / Netlify Functions / 自有服务器）即可。
   images: {
     // 项目全部使用原生 <img>，不需要 Next.js Image Optimizer。
     unoptimized: true,

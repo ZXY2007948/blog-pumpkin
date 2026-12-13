@@ -16,7 +16,7 @@ export default function NotFound() {
             这片雪地上没有内容
           </h1>
           <p className="mt-3 text-sm leading-7 text-muted">
-            链接可能已经失效，或对应的 Markdown 文件尚未创建。
+            链接可能已经失效，或这篇内容还没有发布。
           </p>
           <Link href="/" className="btn-primary mt-8">
             <ArrowLeftIcon className="h-4 w-4" />

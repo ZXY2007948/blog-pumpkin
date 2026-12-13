@@ -8,11 +8,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "import:posts": "node scripts/import-posts.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",
-    "@vercel/kv": "3.0.0",
     "github-slugger": "2.0.0",
     "gray-matter": "4.0.3",
     "next": "14.2.35",

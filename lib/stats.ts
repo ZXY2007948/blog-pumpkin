@@ -3,7 +3,7 @@ import { guestbookStoreConfigured } from "@/lib/guestbook-store";
 import type { SiteStats } from "@/lib/types";
 
 /**
- * 统计页数据：文章 / 随笔来自本地 Markdown。
+ * 统计页数据：文章 / 随笔来自 Supabase posts 表。
  * 留言数不在构建时读取（静态导出 + 地区网络限制都不可靠），
  * 由 MessageCounter 组件在浏览器里单独取。
  */

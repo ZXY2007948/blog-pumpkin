@@ -38,7 +38,7 @@ export default function LatestContent({ articles, essays }: Props) {
           </div>
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-[color:var(--border-strong)] p-10 text-center text-sm text-muted">
-            还没有文章，去 content/articles 添加第一篇 Markdown 吧。
+            还没有文章，去后台「新建内容」写下第一篇吧。
           </div>
         )}
       </section>
@@ -65,7 +65,7 @@ export default function LatestContent({ articles, essays }: Props) {
           </div>
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-[color:var(--border-strong)] p-10 text-center text-sm text-muted">
-            还没有随笔，去 content/essays 写下第一条碎碎念吧。
+            还没有随笔，去后台「新建内容」写下第一条碎碎念吧。
           </div>
         )}
       </section>
