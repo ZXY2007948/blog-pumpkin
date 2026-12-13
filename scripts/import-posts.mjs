@@ -105,18 +105,36 @@ async function main() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data, error } = await supabase
-    .from("posts")
-    .upsert(rows, { onConflict: "slug" })
-    .select("slug, kind, title");
+  const ok = [];
 
-  if (error) {
-    console.error("导入失败：", error.message);
-    process.exit(1);
+  for (const row of rows) {
+    let lastError = null;
+
+    // 逐条写入，单条失败重试 3 次，避免大批量请求被网络中断。
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const { data, error } = await supabase
+        .from("posts")
+        .upsert(row, { onConflict: "slug" })
+        .select("slug, kind, title");
+
+      if (!error) {
+        ok.push(data[0]);
+        lastError = null;
+        break;
+      }
+
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
+
+    if (lastError) {
+      console.error(`导入失败：${row.slug} — ${lastError.message}`);
+      process.exit(1);
+    }
   }
 
-  console.log(`成功导入 ${data.length} 篇：`);
-  data.forEach((row) => {
+  console.log(`成功导入 ${ok.length} 篇：`);
+  ok.forEach((row) => {
     console.log(`  - [${row.kind}] ${row.slug} · ${row.title}`);
   });
 }

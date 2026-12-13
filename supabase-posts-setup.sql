@@ -22,6 +22,11 @@ alter table public.posts enable row level security;
 -- 匿名访客只能读取已发布（draft = false）的文章。
 grant select on public.posts to anon;
 
+-- 服务端写库角色（service_role）：本站后台 API 用 secret 密钥写库，需要全部表权限。
+-- service_role 绕过 RLS，但表级 grant 必须显式授予，否则写操作报 permission denied。
+grant usage on schema public to service_role;
+grant all on public.posts to service_role;
+
 create policy "Anyone can read published posts"
   on public.posts
   for select

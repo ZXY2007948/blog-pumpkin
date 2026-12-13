@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "@/lib/supabase-fetch";
 
 /**
  * Supabase 服务端管理员客户端（service_role）。
@@ -19,6 +20,7 @@ export function getSupabaseAdmin(): SupabaseClient | null {
   if (!client) {
     client = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: noStoreFetch },
     });
   }
   return client;

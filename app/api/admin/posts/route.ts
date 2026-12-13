@@ -76,6 +76,7 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
+    console.error("[admin] 新建文章失败：", error.message);
     // slug 重复会命中唯一约束，前端据此提示更换 slug。
     return NextResponse.json({ error: error.message }, { status: 409 });
   }

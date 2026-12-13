@@ -14,6 +14,9 @@ import {
 import { getLatestPosts } from "@/lib/posts";
 import { SITE } from "@/lib/site";
 
+// 实时读取最新内容，后台改动后前台立即生效。
+export const dynamic = "force-dynamic";
+
 /** 首页：公开访问。最新文章 / 随笔的点击权限在客户端拦截。 */
 export default async function HomePage() {
   const [articles, essays] = await Promise.all([

@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   description: "南瓜派，本名赵炫毅，大数据专业在读学生。",
 };
 
+// 实时读取文章 / 标签统计，后台改动后数字立即更新。
+export const dynamic = "force-dynamic";
+
 /** 关于我：三栏式布局，参考左侧个人卡、中间正文、右侧信息栏。 */
 export default async function AboutPage() {
   const [articles, essays, tagCounts] = await Promise.all([

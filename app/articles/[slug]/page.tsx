@@ -12,17 +12,15 @@ import {
   MessageIcon,
 } from "@/components/ui/icons";
 import { renderMarkdown } from "@/lib/markdown";
-import { getAdjacentPosts, getAllPosts, getPost } from "@/lib/posts";
+import { getAdjacentPosts, getPost } from "@/lib/posts";
 import { formatDate } from "@/lib/utils";
 
 type Props = {
   params: { slug: string };
 };
 
-export async function generateStaticParams() {
-  const posts = await getAllPosts("article");
-  return posts.map((post) => ({ slug: post.slug }));
-}
+// 每次访问都实时从 Supabase 读取，后台新增 / 修改文章后前台立即生效，无需重新打包部署。
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost("article", params.slug);
@@ -34,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * 文章详情：静态导出，正文直接进入 HTML。
+ * 文章详情：动态渲染，正文按请求实时从 Supabase 读取。
  */
 export default async function ArticleDetailPage({ params }: Props) {
   const post = await getPost("article", params.slug);

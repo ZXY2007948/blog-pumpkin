@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+// 实时读取随笔列表，后台新增 / 删除后前台立即生效。
+export const dynamic = "force-dynamic";
+
 /** 随笔列表：从 Supabase 读取已发布内容，全部公开可读。 */
 export default async function EssaysPage() {
   const posts = await getAllPosts("essay");

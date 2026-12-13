@@ -11,17 +11,15 @@ import {
   QuoteIcon,
 } from "@/components/ui/icons";
 import { renderMarkdown } from "@/lib/markdown";
-import { getAdjacentPosts, getAllPosts, getPost } from "@/lib/posts";
+import { getAdjacentPosts, getPost } from "@/lib/posts";
 import { formatDate } from "@/lib/utils";
 
 type Props = {
   params: { slug: string };
 };
 
-export async function generateStaticParams() {
-  const posts = await getAllPosts("essay");
-  return posts.map((post) => ({ slug: post.slug }));
-}
+// 每次访问都实时从 Supabase 读取，后台新增 / 修改随笔后前台立即生效，无需重新打包部署。
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost("essay", params.slug);
@@ -32,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** 随笔详情：静态导出，采用独立的文字卡片排版。 */
+/** 随笔详情：动态渲染，采用独立的文字卡片排版。 */
 export default async function EssayDetailPage({ params }: Props) {
   const post = await getPost("essay", params.slug);
   if (!post) notFound();

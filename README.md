@@ -75,6 +75,8 @@ npm run import:posts   # 把本地 content 下的 Markdown 导入 posts 表
 
 本站已不再使用纯静态导出（`output: "export"`）。后台登录与服务端写库接口需要运行在 Next.js 服务端环境，部署到支持 Node 服务端的平台即可（Vercel / Netlify Functions / 自有服务器）。
 
+读库页面均为动态渲染：后台新增 / 编辑 / 删除文章后，前台每次访问实时读取 Supabase，无需重新打包部署。
+
 ## 说明
 
 - 仓库内 `public/audio` 的三首音频是脚本生成的冷色氛围占位音源，不含第三方版权音乐，可自由替换。

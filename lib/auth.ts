@@ -56,10 +56,8 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
-const nextAuth = NextAuth(authOptions);
-
-/** NextAuth 4.x 路由处理器，本身同时挂 GET / POST。 */
-export const handler = nextAuth.handler;
+/** NextAuth 4.x 路由处理器：NextAuth(options) 直接返回 async 处理器函数，本身同时挂 GET / POST。 */
+export const handler = NextAuth(authOptions);
 
 /** 服务端读取当前登录会话；未登录返回 null。 */
 export async function getAdminSession(): Promise<Session | null> {

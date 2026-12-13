@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/posts";
 import { SITE } from "@/lib/site";
 
+// 动态生成，后台新增文章后 sitemap 立即包含新链接。
+export const dynamic = "force-dynamic";
+
 /** 收录全部公开页面：静态页 + 所有文章与随笔详情。 */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();

@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   description: "写过的东西数一数：文章、随笔、标签，还有这些字大概要读多久。",
 };
 
+// 实时统计库内已发布内容，后台改动后数字立即更新。
+export const dynamic = "force-dynamic";
+
 export default async function StatsPage() {
   const stats = await getSiteStats();
 
