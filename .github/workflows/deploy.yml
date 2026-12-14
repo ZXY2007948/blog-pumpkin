@@ -60,17 +60,27 @@ jobs:
 
       # 体验版平台禁止修改云函数环境变量（EnvironmentSystemProtect），
       # 服务端密钥随部署包内置为 .env.production，由 Next 运行时从文件读取；不进仓库。
+      # 注意：值必须经环境变量注入，不能直接内联进脚本文本——Windows PowerShell 5.1
+      # 按系统 ANSI 读取脚本文件，内联的中文（如账号名）会被解码打断字符串而报语法错。
       - name: Write server-side env file into bundle
         shell: powershell
+        env:
+          SEC_NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          SEC_NEXTAUTH_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          SEC_ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          SEC_ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SEC_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           $lines = @(
-            "NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}",
-            "NEXTAUTH_URL=${{ secrets.NEXT_PUBLIC_SITE_URL }}",
-            "ADMIN_USERNAME=${{ secrets.ADMIN_USERNAME }}",
-            "ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}",
-            "SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}"
+            "NEXTAUTH_SECRET=$env:SEC_NEXTAUTH_SECRET",
+            "NEXTAUTH_URL=$env:SEC_NEXTAUTH_URL",
+            "ADMIN_USERNAME=$env:SEC_ADMIN_USERNAME",
+            "ADMIN_PASSWORD=$env:SEC_ADMIN_PASSWORD",
+            "SUPABASE_SERVICE_ROLE_KEY=$env:SEC_SUPABASE_SERVICE_ROLE_KEY"
           )
-          Set-Content -Encoding utf8 .next/standalone/.env.production $lines
+          $target = Join-Path (Get-Location).Path '.next/standalone/.env.production'
+          [System.IO.File]::WriteAllLines($target, $lines, (New-Object System.Text.UTF8Encoding($false)))
+          Write-Host "env file written: $target"
 
       - name: Login to CloudBase
         shell: powershell
