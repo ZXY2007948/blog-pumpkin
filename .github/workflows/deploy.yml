@@ -30,11 +30,11 @@ jobs:
           for ($i = 1; $i -le 3; $i++) {
             git clone https://github.com/ZXY2007948/blog-pumpkin.git .
             if ($LASTEXITCODE -eq 0) { $ok = $true; break }
-            Write-Host "第 $i 次 clone 失败，5 秒后重试"
+            Write-Host "clone attempt $i failed, retrying in 5s"
             Start-Sleep -Seconds 5
             Get-ChildItem -Force | Remove-Item -Recurse -Force
           }
-          if (-not $ok) { throw "git clone 连续 3 次失败" }
+          if (-not $ok) { throw "git clone failed after 3 attempts" }
           git checkout ${{ github.sha }}
 
       - name: Verify Node / npm
