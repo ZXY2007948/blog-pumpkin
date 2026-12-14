@@ -25,6 +25,7 @@ jobs:
         shell: powershell
         run: |
           $env:Path = 'D:\nvm\node\nodejs;' + $env:Path
+          Get-ChildItem -Force | Remove-Item -Recurse -Force
           git clone https://github.com/ZXY2007948/blog-pumpkin.git .
           git checkout ${{ github.sha }}
 
