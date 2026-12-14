@@ -1,4 +1,7 @@
-name: Deploy to CloudBase
+name: Deploy to CloudBase (local runner)
+
+# 跑在本机 self-hosted runner 上：构建与上传都走本机国内网络直连上海 COS，
+# 绕开 GitHub 海外 Runner 跨境上传超时的问题。本机 Node v22 满足 Next 14 要求。
 
 on:
   push:
@@ -6,52 +9,46 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
+    env:
+      # NEXT_PUBLIC_* 在构建期被静态嵌入客户端 bundle，必须在 build 前注入。
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
+      - name: Verify Node / npm
+        run: |
+          node -v
+          npm -v
 
       - name: Install dependencies
         run: npm ci
 
-      # NEXT_PUBLIC_* 在构建期被静态嵌入客户端 bundle，必须在 build 前注入。
-      # 服务端密钥不进仓库；体验版禁止改云函数环境变量，故由下方步骤写入
-      # 部署包内置 .env.production，由 Next 运行时从文件读取。
-      - name: Build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+      - name: Build production bundle
         run: npm run build
-
-      # 体验版平台禁止修改云函数环境变量（EnvironmentSystemProtect），
-      # 服务端密钥改为随部署包内置为 .env.production，由 Next 运行时从文件读取；
-      # 该文件不进仓库，由下方步骤从 GitHub Secrets 写出。
-      - name: Write server-side env file into bundle
-        run: |
-          {
-            echo "NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}"
-            echo "NEXTAUTH_URL=${{ secrets.NEXT_PUBLIC_SITE_URL }}"
-            echo "ADMIN_USERNAME=${{ secrets.ADMIN_USERNAME }}"
-            echo "ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}"
-            echo "SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}"
-          } > .next/standalone/.env.production
 
       # Next standalone 产物需手动补齐静态资源与启动脚本，作为 HTTP 函数部署包根目录。
       - name: Assemble standalone deploy bundle
         run: |
-          cp -r public .next/standalone/public
-          cp -r .next/static .next/standalone/.next/static
-          cp -f scf_bootstrap .next/standalone/scf_bootstrap
+          Copy-Item -Recurse -Force public .next/standalone/public
+          Copy-Item -Recurse -Force .next/static .next/standalone/.next/static
+          Copy-Item -Force scf_bootstrap .next/standalone/scf_bootstrap
 
-      - name: Install CloudBase CLI
-        run: npm install -g @cloudbase/cli@3.10.0
+      # 体验版平台禁止修改云函数环境变量（EnvironmentSystemProtect），
+      # 服务端密钥随部署包内置为 .env.production，由 Next 运行时从文件读取；不进仓库。
+      - name: Write server-side env file into bundle
+        run: |
+          $lines = @(
+            "NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}",
+            "NEXTAUTH_URL=${{ secrets.NEXT_PUBLIC_SITE_URL }}",
+            "ADMIN_USERNAME=${{ secrets.ADMIN_USERNAME }}",
+            "ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}",
+            "SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}"
+          )
+          Set-Content -Encoding utf8 .next/standalone/.env.production $lines
 
       - name: Login to CloudBase
         run: tcb login --apiKeyId ${{ secrets.TCB_SECRET_ID }} --apiKey ${{ secrets.TCB_SECRET_KEY }}
