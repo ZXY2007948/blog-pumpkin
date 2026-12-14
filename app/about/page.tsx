@@ -69,13 +69,18 @@ export default async function AboutPage() {
           <aside className="flex flex-col gap-5">
             <Reveal>
               <article className="glass-card panel-atmosphere relative overflow-hidden p-6 text-center">
-                <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl border border-ice-300/20 bg-ice-400/[0.07] shadow-glow">
+                <Link
+                  href="/admin"
+                  aria-label="后台管理"
+                  title="后台管理"
+                  className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl border border-ice-300/20 bg-ice-400/[0.07] shadow-glow transition-transform duration-300 hover:-rotate-6"
+                >
                   <img
                     src="/avatar.jpg"
                     alt="南瓜派头像"
                     className="h-full w-full object-cover"
                   />
-                </div>
+                </Link>
                 <p className="mt-4 text-lg font-semibold tracking-tight text-[color:var(--text)]">
                   {SITE.name}
                 </p>

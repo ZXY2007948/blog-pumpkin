@@ -99,7 +99,7 @@ export default async function HomePage() {
             </div>
 
             {/* 右侧装饰面板：不承载关键信息，移动端隐藏 */}
-            <div className="relative hidden lg:block" aria-hidden="true">
+            <div className="relative hidden lg:block">
               <div className="hero-crystal absolute left-1/2 top-1/2 h-[430px] w-[380px] -translate-x-1/2 -translate-y-1/2 opacity-70" />
               <div className="relative mx-auto max-w-[360px] animate-slow-float">
                 <div className="glass-card hero-profile-card p-6">
@@ -114,13 +114,18 @@ export default async function HomePage() {
                   </div>
 
                   <div className="mt-7 flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-ice-300/20 bg-ice-400/[0.07]">
+                    <Link
+                      href="/admin"
+                      aria-label="后台管理"
+                      title="后台管理"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-ice-300/20 bg-ice-400/[0.07] transition-transform duration-300 hover:-rotate-6"
+                    >
                       <img
                         src="/avatar.jpg"
                         alt="南瓜派头像"
                         className="h-full w-full object-cover"
                       />
-                    </div>
+                    </Link>
                     <div>
                       <p className="text-sm font-semibold text-[color:var(--text)]">
                         {SITE.name}
