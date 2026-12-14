@@ -34,3 +34,6 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 tsconfig.tsbuildinfo
+
+# 本地 standalone 测试日志
+sa-*.log
