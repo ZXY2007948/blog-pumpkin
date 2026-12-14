@@ -48,27 +48,32 @@ export default function SiteHeader() {
     <header className="site-header fixed inset-x-0 top-0 z-50" data-scrolled={scrolled}>
       <div className="container-page">
         <div className="flex h-[68px] items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="group flex shrink-0 items-center gap-2.5"
-            aria-label="南瓜派个人博客首页"
-          >
-            <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-ice-300/20 bg-ice-400/[0.08] shadow-glow transition-transform duration-300 group-hover:-rotate-6">
-              <img
-                src="/avatar.jpg"
-                alt="南瓜派头像"
-                className="h-full w-full object-cover"
-              />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-[15px] font-semibold tracking-wide text-[color:var(--text)]">
-                南瓜派
+          <div className="flex shrink-0 items-center gap-2.5">
+            <Link
+              href="/admin"
+              className="group flex items-center"
+              aria-label="后台管理"
+              title="后台管理"
+            >
+              <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-ice-300/20 bg-ice-400/[0.08] shadow-glow transition-transform duration-300 group-hover:-rotate-6">
+                <img
+                  src="/avatar.jpg"
+                  alt="南瓜派头像"
+                  className="h-full w-full object-cover"
+                />
               </span>
-              <span className="block text-[8px] font-medium uppercase tracking-[0.24em] text-muted">
-                Pumpkin&apos;s Blog
+            </Link>
+            <Link href="/" className="leading-tight" aria-label="南瓜派个人博客首页">
+              <span className="leading-tight">
+                <span className="block text-[15px] font-semibold tracking-wide text-[color:var(--text)]">
+                  南瓜派
+                </span>
+                <span className="block text-[8px] font-medium uppercase tracking-[0.24em] text-muted">
+                  Pumpkin&apos;s Blog
+                </span>
               </span>
-            </span>
-          </Link>
+            </Link>
+          </div>
 
           <nav className="hidden items-center gap-0.5 lg:flex" aria-label="主导航">
             {NAV_ITEMS.map((item) => (
