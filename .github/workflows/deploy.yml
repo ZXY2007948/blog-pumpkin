@@ -26,7 +26,15 @@ jobs:
         run: |
           $env:Path = 'D:\nvm\node\nodejs;' + $env:Path
           Get-ChildItem -Force | Remove-Item -Recurse -Force
-          git clone https://github.com/ZXY2007948/blog-pumpkin.git .
+          $ok = $false
+          for ($i = 1; $i -le 3; $i++) {
+            git clone https://github.com/ZXY2007948/blog-pumpkin.git .
+            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
+            Write-Host "第 $i 次 clone 失败，5 秒后重试"
+            Start-Sleep -Seconds 5
+            Get-ChildItem -Force | Remove-Item -Recurse -Force
+          }
+          if (-not $ok) { throw "git clone 连续 3 次失败" }
           git checkout ${{ github.sha }}
 
       - name: Verify Node / npm
