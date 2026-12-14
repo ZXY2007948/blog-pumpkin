@@ -2,6 +2,8 @@ name: Deploy to CloudBase (local runner)
 
 # 跑在本机 self-hosted runner 上：构建与上传都走本机国内网络直连上海 COS，
 # 绕开 GitHub 海外 Runner 跨境上传超时的问题。本机 Node v22 满足 Next 14 要求。
+# 注意：runner 进程会继承启动时的沙箱 PATH，导致 node/npm 被解析到残缺的沙箱内置工具；
+# 因此每个步骤显式指定系统 PowerShell，并把 nvm 目录前置到 PATH。
 
 on:
   push:
@@ -20,23 +22,36 @@ jobs:
       # 不用 actions/checkout（其动作包走 codeload.github.com，本机该域名 SSL 握手失败），
       # 改为在 runner 工作目录直接 git clone 走 github.com。
       - name: Checkout repository
+        shell: powershell
         run: |
+          $env:Path = 'D:\nvm\node\nodejs;' + $env:Path
           git clone https://github.com/ZXY2007948/blog-pumpkin.git .
           git checkout ${{ github.sha }}
 
       - name: Verify Node / npm
+        shell: powershell
         run: |
+          $env:Path = 'D:\nvm\node\nodejs;' + $env:Path
+          (Get-Command node).Source
+          (Get-Command npm).Source
           node -v
           npm -v
 
       - name: Install dependencies
-        run: npm ci
+        shell: powershell
+        run: |
+          $env:Path = 'D:\nvm\node\nodejs;' + $env:Path
+          npm ci
 
       - name: Build production bundle
-        run: npm run build
+        shell: powershell
+        run: |
+          $env:Path = 'D:\nvm\node\nodejs;' + $env:Path
+          npm run build
 
       # Next standalone 产物需手动补齐静态资源与启动脚本，作为 HTTP 函数部署包根目录。
       - name: Assemble standalone deploy bundle
+        shell: powershell
         run: |
           Copy-Item -Recurse -Force public .next/standalone/public
           Copy-Item -Recurse -Force .next/static .next/standalone/.next/static
@@ -45,6 +60,7 @@ jobs:
       # 体验版平台禁止修改云函数环境变量（EnvironmentSystemProtect），
       # 服务端密钥随部署包内置为 .env.production，由 Next 运行时从文件读取；不进仓库。
       - name: Write server-side env file into bundle
+        shell: powershell
         run: |
           $lines = @(
             "NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}",
@@ -56,7 +72,13 @@ jobs:
           Set-Content -Encoding utf8 .next/standalone/.env.production $lines
 
       - name: Login to CloudBase
-        run: tcb login --apiKeyId ${{ secrets.TCB_SECRET_ID }} --apiKey ${{ secrets.TCB_SECRET_KEY }}
+        shell: powershell
+        run: |
+          $env:Path = 'D:\nvm\node\nodejs;' + $env:Path
+          tcb login --apiKeyId ${{ secrets.TCB_SECRET_ID }} --apiKey ${{ secrets.TCB_SECRET_KEY }}
 
       - name: Deploy HTTP function
-        run: tcb fn deploy nextjs-app --force --yes -e ${{ secrets.TCB_ENV_ID }}
+        shell: powershell
+        run: |
+          $env:Path = 'D:\nvm\node\nodejs;' + $env:Path
+          tcb fn deploy nextjs-app --force --yes -e ${{ secrets.TCB_ENV_ID }}
