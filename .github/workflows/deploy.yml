@@ -17,8 +17,12 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # 不用 actions/checkout（其动作包走 codeload.github.com，本机该域名 SSL 握手失败），
+      # 改为在 runner 工作目录直接 git clone 走 github.com。
+      - name: Checkout repository
+        run: |
+          git clone https://github.com/ZXY2007948/blog-pumpkin.git .
+          git checkout ${{ github.sha }}
 
       - name: Verify Node / npm
         run: |
