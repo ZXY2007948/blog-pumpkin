@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 export PORT=9000
 export NODE_ENV=production
-node .next/standalone/server.js
+node server.js

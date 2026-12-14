@@ -12,7 +12,7 @@ export const SITE = {
   email: "zhao200701210514@qq.com",
   github: "https://github.com/ZXY2007948/blog-pumpkin",
   locale: "zh-CN",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://pumpkin-zhaoxuanyi.netlify.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://alternative-reptile-d5b1b2004655-1547433799.ap-shanghai.app.tcloudbase.com",
 } as const;
 
 export type NavItem = {

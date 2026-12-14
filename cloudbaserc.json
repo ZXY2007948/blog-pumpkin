@@ -1,0 +1,16 @@
+{
+  "envId": "alternative-reptile-d5b1b2004655",
+  "functions": [
+    {
+      "name": "nextjs-app",
+      "type": "HTTP",
+      "dir": ".next/standalone",
+      "runtime": "Nodejs24.11",
+      "installDependency": false,
+      "memorySize": 1024,
+      "timeout": 30,
+      "public": true,
+      "gatewayPath": "/"
+    }
+  ]
+}
